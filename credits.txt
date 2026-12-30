@@ -1,0 +1,65 @@
+# Credits and licences
+
+**Player and spectator bodies** start from the MakeHuman base body, body shapes, skeleton and skin
+weights, as shipped with MPFB2 (github.com/makehumancommunity/mpfb2). Those assets are CC0: free for
+any use. The shapes for blinking, shouting, smiling and frowning start from MakeHuman's expression units, also CC0.
+
+**Skin, eyes, brows, lashes and some hair** (short cuts, bob, ponytail) and the shape of the boots come from the
+MakeHuman 1.1 artwork, also CC0. They were cleaned, recoloured and fitted for this game. The boots carry no maker's
+marks: their surface was painted new.
+
+Kit, folds of the cloth, crops, fades, curls, dreads, braids, buns and everything in the park were made for this game.
+
+**Movement**: The data used in this project was obtained from mocap.cs.cmu.edu.
+The database was created with funding from NSF EIA-0196217. BVH conversion by B. Hahne.
+Free for research and commercial use. It may be part of a product, but not resold as data.
+
+**Letters** of the names on the shirts: Liberation Sans Bold, SIL Open Font Licence 1.1.
+
+**Engine**: Godot 4.6, MIT licence.
+WHERE THE SOUNDS COME FROM
+
+The sounds of the match (feet, ball, flags, whistle, crowds, places, the players' breath) are cut from real recordings on freesound.org. All of them
+are public domain (Creative Commons 0): free for any use, also in a game that is sold, and nobody has to be named. Thank you all the same.
+The page of each one: https://freesound.org/s/<number>/     How they are cut: art/real_sounds.py
+
+94647   palming football.wav, by trevornau22fv
+125063  Velcro.wav, by EverydaySounds
+189822  Foul!, by blaukreuz
+240478  velcro.wav, by Godowan
+242622  grunt2.wav, by Reitanna
+242623  grunt.wav, by Reitanna
+252231  rough grunt.wav, by Reitanna
+272300  concrete_11c_sneakers_run.wav, by sturmankin
+332783  city ambience, pedestrian subway, outside, night, distant traffic, trains and railway station announcements - Stereo preview.wav, by be_a_hero_not_a_patriot
+391326  Light Applause, by ojosdedurazno
+397434  Crowd Cheer, by FoolBoyMedia
+411042  clapping.mp3, by Willygoat
+412157  High Five.m4a, by chancelombardo
+427972  male grunt.wav, by lipalearning
+429802  Pasos Tierra.wav, by Camilo_Vargas13
+432329  Medium Crowd Clapping 2, by jentlemen
+442716  male_grunts.wav, by that_sound_guy92
+444726  Male Breathing Exhale Grunts.wav, by gtrempe
+479889  R02-09-Women Clapping and Exclaiming.wav, by craigsmith
+482814  R21-15-Female Fighting Grunts.wav, by craigsmith
+486180  R08-31-Men and Women Yelling Encouragement.wav, by craigsmith
+486215  R07-32-Crowd Egging On Team.wav, by craigsmith
+496187  Light Body thud (on clothing), by JonasTisell
+524558  Various male grunts.wav, by InfrawaveSound
+555307  Foley_Cloth_Movement_Jacket_96khz.wav, by Nox_Sound
+568995  metal whistle.wav, by strongbot
+571951  Footsteps_Sand_3, by Joao_Janz
+643670  Grunts_Various Male.mp3, by SnowFightStudios
+675103  S12-03 Small group men cheering; encouraging.wav, by craigsmith
+706661  the rush in the trees, by 37735i6
+781080  running on wet grass, by saangosu
+788268  Soccer Ball Kick Dribble in Grass, by amsaenz03
+816771  Run in sand 2 edit, by Luisa_Sanchez
+828920  Outdoor Evening College Soccer Practice Ambiance, by haus.the.child
+852826  Gentle Ocean Waves Loop, by kkenny101
+868982  Norwegian football match / soccer game ambience XY to ORTF, AB and Binaural, by Vogyik
+
+The people who speak (the players and the head referee) are computer voices made from a description, not the voice of anybody real:
+Qwen3-TTS, Apache 2.0 licence (art/make_calls.py).
+Music, menus and clocks are made by art/make_sounds.py: nobody else has any rights in them.
