@@ -2,7 +2,7 @@
 <html lang="en">
 	<head>
 		<meta charset="utf-8">
-		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0, viewport-fit=cover">
 		<title>Flag Game</title>
 		<style>
 html, body, #canvas {
@@ -93,6 +93,13 @@ body {
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
 
+	<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#12162a">
+<meta name="description" content="Five-a-side flag football. Two flags each, no contact.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Flag Game">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 	</head>
 	<body>
 		<canvas id="canvas">
@@ -116,24 +123,42 @@ const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"e
 	const gl = document.createElement('canvas').getContext('webgl2');
 	const phone = gl && !gl.getExtension('WEBGL_compressed_texture_s3tc');
 	if (gl) { const lose = gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext(); }
-	const whole = { 'index.pck': phone ? ['phone', 130494684, 6] : ['pc', 130494684, 6], 'index.wasm': ['engine', 37686550, 2] };
+	const whole = { 'index.pck': phone ? ['phone', 130494684, 6, '95b7cef5582d'] : ['pc', 130494684, 6, '1854fb41bd3a'], 'index.wasm': ['engine', 37686550, 2, '2b558bdb3c3a'] };
 	GODOT_CONFIG.fileSizes['index.pck'] = whole['index.pck'][1];
 	const get = window.fetch.bind(window);
+	// The pieces stay on the device, so that the next time starts at once. A new version of the game has another mark: then the old ones go.
+	const store = 'caches' in window ? caches.open('flag-data').catch(() => null) : Promise.resolve(null);
+	const piece = async (url) => {
+		const c = await store;
+		const old = c && await c.match(url).catch(() => null);
+		if (old) return { read: old.body.getReader(), keep: null };
+		const r = await get(url);
+		if (!r.ok) throw new Error('Missing: ' + url);
+		return { read: r.body.getReader(), keep: c && [], done: (parts) => c.put(url, new Response(new Blob(parts))).catch(() => {}) };      // No room: loaded again next time.
+	};
+	store.then(async (c) => {
+		const now = Object.values(whole).map((f) => f[3]);
+		for (const q of c ? await c.keys() : []) if (!now.includes(new URL(q.url).searchParams.get('v'))) c.delete(q);
+	}).catch(() => {});
+	if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 	window.fetch = function (what, how) {      // The two large files lie there in pieces: hand them on as one, in order.
 		const file = whole[String(what.url || what).split('?')[0].split('/').pop()];
 		if (!file) return get(what, how);
-		const [name, size, count] = file;
+		const [name, size, count, mark] = file;
 		let i = 0, from = null;
 		const next = async (out) => {
 			for (;;) {
 				if (!from) {
 					if (i === count) { out.close(); return; }
-					const r = await get(name + '.data' + i++);
-					if (!r.ok) throw new Error('Missing: ' + r.url);
-					from = r.body.getReader();
+					from = await piece(name + '.data' + i++ + '?v=' + mark);
 				}
-				const part = await from.read();
-				if (!part.done) { out.enqueue(part.value); return; }
+				const part = await from.read.read();
+				if (!part.done) {
+					if (from.keep) from.keep.push(part.value.slice());
+					out.enqueue(part.value);
+					return;
+				}
+				if (from.keep) from.done(from.keep);
 				from = null;
 			}
 		};
@@ -244,6 +269,18 @@ const engine = new Engine(GODOT_CONFIG);
 }());
 		</script>
 	<div id="turn">TURN YOUR PHONE SIDEWAYS</div>
+<script>
+{	// A phone that is locked upright does not turn by itself. Where the browser can do it, a tap does.
+	const turn = document.getElementById('turn'), full = document.documentElement;
+	if (full.requestFullscreen && screen.orientation && screen.orientation.lock) {
+		turn.textContent = 'TAP TO PLAY SIDEWAYS';
+		turn.addEventListener('click', async () => {
+			try { if (!document.fullscreenElement) await full.requestFullscreen({ navigationUI: 'hide' }); await screen.orientation.lock('landscape'); }
+			catch (e) { turn.textContent = 'TURN YOUR PHONE SIDEWAYS'; }
+		});
+	}
+}
+</script>
 <style>
 #turn { display: none; position: fixed; inset: 0; z-index: 9; background: #12162a; color: #ffd21f; font: bold 9vw sans-serif; align-items: center; justify-content: center; text-align: center; padding: 8vw; }
 @media (orientation: portrait) and (pointer: coarse) { #turn { display: flex; } }
