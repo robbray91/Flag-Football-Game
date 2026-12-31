@@ -118,7 +118,7 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":123484248,"index.wasm":37686550},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":123488200,"index.wasm":37686550},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 {	// Phones have their own pictures. The same question the game itself asks: what can this device unpack?
 	const gl = document.createElement('canvas').getContext('webgl2');
 	const phone = gl && !gl.getExtension('WEBGL_compressed_texture_s3tc');
@@ -129,10 +129,10 @@ const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"e
 		const run = () => document.hidden ? localStorage.removeItem('flag-run') : localStorage.setItem('flag-run', '1');
 		run(); document.addEventListener('visibilitychange', run); window.addEventListener('pagehide', () => localStorage.removeItem('flag-run'));
 	} catch (e) {}
-	const whole = { 'index.pck': phone ? ['phone', 37602236, 1, 'c0e20bc4ea51'] : ['pc', 54507536, 2, '09e4b71f1fd0'], 'rest.pck': phone ? ['phonerest', 7925828, 1, '4a1e569d4b1f'] : ['pcrest', 68989804, 3, '5345e59d89b0'], 'index.wasm': ['engine', 37686550, 1, '72beefe7094f'] };
+	const whole = { 'index.pck': phone ? ['phone', 37606140, 1, '98ef21d17eb2'] : ['pc', 54511504, 2, '1883f3c2741c'], 'rest.pck': phone ? ['phonerest', 7925828, 1, '4a1e569d4b1f'] : ['pcrest', 68989804, 3, '5345e59d89b0'], 'index.wasm': ['engine', 37686550, 1, '72beefe7094f'] };
 	GODOT_CONFIG.fileSizes['index.pck'] = whole['index.pck'][1];
 	const get = window.fetch.bind(window);
-	const size = Math.round((phone ? 33143636 : 40670454) / 1e6);
+	const size = Math.round((phone ? 33146869 : 40673325) / 1e6);
 	let here = false;      // All of it is on the device already.
 	window.flagLoad = (now, all) => {
 		const ready = all > 0 && now >= all;
