@@ -61,13 +61,13 @@ footer { margin-top: 1.5rem; color: #c3c9de; font-size: .9rem; } footer a { colo
 	<h2>Then</h2>
 	<ol><li>Tap the finished download, <b>FlagGame.apk</b>.</li><li>If your phone asks, allow your browser to install apps.</li><li>Tap <b>Install</b>, then <b>Open</b>.</li></ol>
 	<a class="go second" href="play.html">Or play in the browser, no install</a>
-	<p class="size">34 MB the first time, then 36 MB more behind the menus.</p>
+	<p class="size">33 MB the first time, then 7 MB more behind the menus.</p>
 </section>
 
 <section id="iphone" hidden>
 	<div class="box"><h2>Put it on your home screen first</h2>
 	<ol style="margin-bottom:0"><li>Tap the <b>Share</b> button in Safari. You may have to tap the three dots first.</li><li>Choose <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Close Safari and tap the new <b>Flag Game</b> icon.</li></ol></div>
-	<p class="size">Full screen, and no internet needed once it has loaded. Use Wi-Fi the first time: 34 MB before you can play, then 36 MB more behind the menus.</p>
+	<p class="size">Full screen, and no internet needed once it has loaded. Use Wi-Fi the first time: 33 MB before you can play, then 7 MB more behind the menus.</p>
 	<a class="go second" href="play.html">Or play here in the browser</a>
 </section>
 
@@ -79,7 +79,7 @@ footer { margin-top: 1.5rem; color: #c3c9de; font-size: .9rem; } footer a { colo
 </section>
 
 <noscript><div class="box"><p>This page needs JavaScript switched on.</p></div></noscript>
-<footer>Version 0.21.0. <a href="credits.txt">Credits</a></footer>
+<footer>Version 0.21.1. <a href="credits.txt">Credits</a></footer>
 </main>
 <script>
 {
@@ -106,7 +106,7 @@ footer { margin-top: 1.5rem; color: #c3c9de; font-size: .9rem; } footer a { colo
 	if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
 	// The app lies here in squeezed pieces, because no file on this site may be over 100 MB. Joined, it is one ordinary file.
-	const COUNT = 5, TOTAL = 107671126, MARK = '67735f5cdc46';
+	const COUNT = 5, TOTAL = 107671627, MARK = '1eac4fe3439c';
 	const fetchApp = async (button, note) => {
 		const says = button.textContent, was = note.textContent, bar = $('bar'); button.disabled = true;
 		if (android) bar.hidden = false;
