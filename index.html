@@ -79,7 +79,7 @@ footer { margin-top: 1.5rem; color: #c3c9de; font-size: .9rem; } footer a { colo
 </section>
 
 <noscript><div class="box"><p>This page needs JavaScript switched on.</p></div></noscript>
-<footer>Version 0.21.3. <a href="credits.txt">Credits</a></footer>
+<footer>Version 0.21.4. <a href="credits.txt">Credits</a></footer>
 </main>
 <script>
 {
@@ -106,7 +106,7 @@ footer { margin-top: 1.5rem; color: #c3c9de; font-size: .9rem; } footer a { colo
 	if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
 	// The app lies here in squeezed pieces, because no file on this site may be over 100 MB. Joined, it is one ordinary file.
-	const COUNT = 5, TOTAL = 107676671, MARK = '484b223cb2fb';
+	const COUNT = 5, TOTAL = 107676750, MARK = '0e90664f7290';
 	const fetchApp = async (button, note) => {
 		const says = button.textContent, was = note.textContent, bar = $('bar'); button.disabled = true;
 		if (android) bar.hidden = false;
