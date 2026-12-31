@@ -118,12 +118,12 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":130206576,"index.wasm":37686550},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":132408912,"index.wasm":37686550},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 {	// Phones have their own pictures. The same question the game itself asks: what can this device unpack?
 	const gl = document.createElement('canvas').getContext('webgl2');
 	const phone = gl && !gl.getExtension('WEBGL_compressed_texture_s3tc');
 	if (gl) { const lose = gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext(); }
-	const whole = { 'index.pck': phone ? ['phone', 130206576, 6, '957a3fb9db81'] : ['pc', 130206576, 6, 'cbe99e85ee46'], 'index.wasm': ['engine', 37686550, 2, '2b558bdb3c3a'] };
+	const whole = { 'index.pck': phone ? ['phone', 132408912, 6, '36b2d4c87d64'] : ['pc', 132408912, 6, '85ed308463cd'], 'index.wasm': ['engine', 37686550, 2, '2b558bdb3c3a'] };
 	GODOT_CONFIG.fileSizes['index.pck'] = whole['index.pck'][1];
 	const get = window.fetch.bind(window);
 	// The pieces stay on the device, so that the next time starts at once. A new version of the game has another mark: then the old ones go.
