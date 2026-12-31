@@ -1,291 +1,140 @@
 <!DOCTYPE html>
 <html lang="en">
-	<head>
-		<meta charset="utf-8">
-		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0, viewport-fit=cover">
-		<title>Flag Game</title>
-		<style>
-html, body, #canvas {
-	margin: 0;
-	padding: 0;
-	border: 0;
-}
-
-body {
-	color: white;
-	background-color: black;
-	overflow: hidden;
-	touch-action: none;
-}
-
-#canvas {
-	display: block;
-}
-
-#canvas:focus {
-	outline: none;
-}
-
-#status, #status-splash, #status-progress {
-	position: absolute;
-	left: 0;
-	right: 0;
-}
-
-#status, #status-splash {
-	top: 0;
-	bottom: 0;
-}
-
-#status {
-	background-color: #171c2e;
-	display: flex;
-	flex-direction: column;
-	justify-content: center;
-	align-items: center;
-	visibility: hidden;
-}
-
-#status-splash {
-	max-height: 100%;
-	max-width: 100%;
-	margin: auto;
-}
-
-#status-splash.show-image--false {
-	display: none;
-}
-
-#status-splash.fullsize--true {
-	height: 100%;
-	width: 100%;
-	object-fit: contain;
-}
-
-#status-splash.use-filter--false {
-	image-rendering: pixelated;
-}
-
-#status-progress, #status-notice {
-	display: none;
-}
-
-#status-progress {
-	bottom: 10%;
-	width: 50%;
-	margin: 0 auto;
-}
-
-#status-notice {
-	background-color: #5b3943;
-	border-radius: 0.5rem;
-	border: 1px solid #9b3943;
-	color: #e0e0e0;
-	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
-	line-height: 1.3;
-	margin: 0 2rem;
-	overflow: hidden;
-	padding: 1rem;
-	text-align: center;
-	z-index: 1;
-}
-		</style>
-		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
-<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
-
-	<link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#12162a">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Flag Game</title>
 <meta name="description" content="Five-a-side flag football. Two flags each, no contact.">
-<meta name="mobile-web-app-capable" content="yes">
+<meta property="og:title" content="Flag Game">
+<meta property="og:description" content="Five-a-side flag football. Play it in the browser, or get the Android app.">
+<meta name="theme-color" content="#12162a">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Flag Game">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-	</head>
-	<body>
-		<canvas id="canvas">
-			Your browser does not support the canvas tag.
-		</canvas>
-
-		<noscript>
-			Your browser does not support JavaScript.
-		</noscript>
-
-		<div id="status">
-			<img id="status-splash" class="show-image--false fullsize--true use-filter--true" src="index.png" alt="">
-			<progress id="status-progress"></progress>
-			<div id="status-notice"></div>
-		</div>
-
-		<script src="index.js"></script>
-		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":135026896,"index.wasm":37686550},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
-{	// Phones have their own pictures. The same question the game itself asks: what can this device unpack?
-	const gl = document.createElement('canvas').getContext('webgl2');
-	const phone = gl && !gl.getExtension('WEBGL_compressed_texture_s3tc');
-	if (gl) { const lose = gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext(); }
-	const whole = { 'index.pck': phone ? ['phone', 135026896, 6, 'f5142272802e'] : ['pc', 135026896, 6, '270938605b7f'], 'index.wasm': ['engine', 37686550, 2, '2b558bdb3c3a'] };
-	GODOT_CONFIG.fileSizes['index.pck'] = whole['index.pck'][1];
-	const get = window.fetch.bind(window);
-	// The pieces stay on the device, so that the next time starts at once. A new version of the game has another mark: then the old ones go.
-	const store = 'caches' in window ? caches.open('flag-data').catch(() => null) : Promise.resolve(null);
-	const piece = async (url) => {
-		const c = await store;
-		const old = c && await c.match(url).catch(() => null);
-		if (old) return { read: old.body.getReader(), keep: null };
-		const r = await get(url);
-		if (!r.ok) throw new Error('Missing: ' + url);
-		return { read: r.body.getReader(), keep: c && [], done: (parts) => c.put(url, new Response(new Blob(parts))).catch(() => {}) };      // No room: loaded again next time.
-	};
-	store.then(async (c) => {
-		const now = Object.values(whole).map((f) => f[3]);
-		for (const q of c ? await c.keys() : []) if (!now.includes(new URL(q.url).searchParams.get('v'))) c.delete(q);
-	}).catch(() => {});
-	if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-	window.fetch = function (what, how) {      // The two large files lie there in pieces: hand them on as one, in order.
-		const file = whole[String(what.url || what).split('?')[0].split('/').pop()];
-		if (!file) return get(what, how);
-		const [name, size, count, mark] = file;
-		let i = 0, from = null;
-		const next = async (out) => {
-			for (;;) {
-				if (!from) {
-					if (i === count) { out.close(); return; }
-					from = await piece(name + '.data' + i++ + '?v=' + mark);
-				}
-				const part = await from.read.read();
-				if (!part.done) {
-					if (from.keep) from.keep.push(part.value.slice());
-					out.enqueue(part.value);
-					return;
-				}
-				if (from.keep) from.done(from.keep);
-				from = null;
-			}
-		};
-		return Promise.resolve(new Response(new ReadableStream({ pull: next }), { status: 200, headers: { 'Content-Length': String(size), 'Content-Type': name === 'engine' ? 'application/wasm' : 'application/octet-stream' } }));
-	};
-}
-const GODOT_THREADS_ENABLED = false;
-const engine = new Engine(GODOT_CONFIG);
-
-(function () {
-	const statusOverlay = document.getElementById('status');
-	const statusProgress = document.getElementById('status-progress');
-	const statusNotice = document.getElementById('status-notice');
-
-	let initializing = true;
-	let statusMode = '';
-
-	function setStatusMode(mode) {
-		if (statusMode === mode || !initializing) {
-			return;
-		}
-		if (mode === 'hidden') {
-			statusOverlay.remove();
-			initializing = false;
-			return;
-		}
-		statusOverlay.style.visibility = 'visible';
-		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
-		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
-		statusMode = mode;
-	}
-
-	function setStatusNotice(text) {
-		while (statusNotice.lastChild) {
-			statusNotice.removeChild(statusNotice.lastChild);
-		}
-		const lines = text.split('\n');
-		lines.forEach((line) => {
-			statusNotice.appendChild(document.createTextNode(line));
-			statusNotice.appendChild(document.createElement('br'));
-		});
-	}
-
-	function displayFailureNotice(err) {
-		console.error(err);
-		if (err instanceof Error) {
-			setStatusNotice(err.message);
-		} else if (typeof err === 'string') {
-			setStatusNotice(err);
-		} else {
-			setStatusNotice('An unknown error occurred.');
-		}
-		setStatusMode('notice');
-		initializing = false;
-	}
-
-	const missing = Engine.getMissingFeatures({
-		threads: GODOT_THREADS_ENABLED,
-	});
-
-	if (missing.length !== 0) {
-		if (GODOT_CONFIG['serviceWorker'] && GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] && 'serviceWorker' in navigator) {
-			let serviceWorkerRegistrationPromise;
-			try {
-				serviceWorkerRegistrationPromise = navigator.serviceWorker.getRegistration();
-			} catch (err) {
-				serviceWorkerRegistrationPromise = Promise.reject(new Error('Service worker registration failed.'));
-			}
-			// There's a chance that installing the service worker would fix the issue
-			Promise.race([
-				serviceWorkerRegistrationPromise.then((registration) => {
-					if (registration != null) {
-						return Promise.reject(new Error('Service worker already exists.'));
-					}
-					return registration;
-				}).then(() => engine.installServiceWorker()),
-				// For some reason, `getRegistration()` can stall
-				new Promise((resolve) => {
-					setTimeout(() => resolve(), 2000);
-				}),
-			]).then(() => {
-				// Reload if there was no error.
-				window.location.reload();
-			}).catch((err) => {
-				console.error('Error while registering service worker:', err);
-			});
-		} else {
-			// Display the message as usual
-			const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
-			displayFailureNotice(missingMsg + missing.join('\n'));
-		}
-	} else {
-		setStatusMode('progress');
-		engine.startGame({
-			'onProgress': function (current, total) {
-				if (current > 0 && total > 0) {
-					statusProgress.value = current;
-					statusProgress.max = total;
-				} else {
-					statusProgress.removeAttribute('value');
-					statusProgress.removeAttribute('max');
-				}
-			},
-		}).then(() => {
-			setStatusMode('hidden');
-		}, displayFailureNotice);
-	}
-}());
-		</script>
-	<div id="turn">TURN YOUR PHONE SIDEWAYS</div>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="index.icon.png">
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png">
 <script>
-{	// A phone that is locked upright does not turn by itself. Where the browser can do it, a tap does.
-	const turn = document.getElementById('turn'), full = document.documentElement;
-	if (full.requestFullscreen && screen.orientation && screen.orientation.lock) {
-		turn.textContent = 'TAP TO PLAY SIDEWAYS';
-		turn.addEventListener('click', async () => {
-			try { if (!document.fullscreenElement) await full.requestFullscreen({ navigationUI: 'hide' }); await screen.orientation.lock('landscape'); }
-			catch (e) { turn.textContent = 'TURN YOUR PHONE SIDEWAYS'; }
-		});
-	}
-}
+// Started from the home screen: straight to the game.
+if (navigator.standalone || matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches) location.replace('play.html');
 </script>
 <style>
-#turn { display: none; position: fixed; inset: 0; z-index: 9; background: #12162a; color: #ffd21f; font: bold 9vw sans-serif; align-items: center; justify-content: center; text-align: center; padding: 8vw; }
-@media (orientation: portrait) and (pointer: coarse) { #turn { display: flex; } }
-html, body, canvas { touch-action: none; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; min-height: 100dvh; background: #12162a; color: #fff; font: 18px/1.5 system-ui, sans-serif; }
+main { max-width: 34rem; margin: 0 auto; padding: max(1.5rem, env(safe-area-inset-top)) 1.25rem 2.5rem; }
+header { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem; }
+header img { width: 72px; height: 72px; border-radius: 16px; }
+h1 { font-size: 2rem; line-height: 1.1; margin: 0; }
+header p { margin: .25rem 0 0; color: #c3c9de; }
+.shot { display: block; width: 100%; height: auto; border-radius: 14px; margin-bottom: 1.5rem; }
+.go { display: block; width: 100%; padding: 1.1rem 1rem; border: 0; border-radius: 14px; background: #ffd21f; color: #12162a; font: 700 1.3rem/1.2 system-ui, sans-serif; text-align: center; text-decoration: none; cursor: pointer; }
+.go:disabled { opacity: .6; }
+.second { background: none; color: #fff; border: 2px solid #5b658c; font-size: 1.05rem; margin-top: .9rem; }
+.go:focus-visible, a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.size { color: #c3c9de; margin: .6rem 0 1.4rem; text-align: center; }
+ol { padding-left: 1.4rem; margin: 0 0 1.5rem; } li { margin: .45rem 0; }
+h2 { font-size: 1.15rem; margin: 0 0 .5rem; }
+.box { background: #1d2340; border-radius: 14px; padding: 1rem 1.1rem; margin-bottom: 1.5rem; } .box p { margin: 0; } .box .go { margin-top: .9rem; }
+progress { width: 100%; height: 14px; accent-color: #ffd21f; margin-top: .9rem; }
+footer { margin-top: 1.5rem; color: #c3c9de; font-size: .9rem; } footer a { color: inherit; }
+[hidden] { display: none !important; }
 </style>
-	</body>
-</html>
+</head>
+<body>
+<main>
+<header><img src="icon-192.png" alt=""><div><h1>Flag Game</h1><p>Five-a-side flag football. Two flags each.</p></div></header>
+<img class="shot" src="shot.jpg" width="960" height="540" alt="The game: a five-a-side match in the park">
 
+<div class="box" id="stopped" hidden><p id="stopped-text"></p></div>
+
+<section id="inapp" hidden>
+	<div class="box"><h2>Open this in your web browser</h2><p id="inapp-text"></p><a class="go" id="inapp-go" hidden>OPEN IN BROWSER</a><button class="go second" id="inapp-copy">Copy the link</button></div>
+	<p class="size"><a href="#" id="inapp-stay" style="color:inherit">Already in a web browser? Carry on</a></p>
+</section>
+
+<section id="android" hidden>
+	<button class="go" id="get">DOWNLOAD FOR ANDROID</button>
+	<progress id="bar" max="1" value="0" hidden></progress>
+	<p class="size" id="get-size">Free. One file, 108 MB. Works without internet afterwards.</p>
+	<h2>Then</h2>
+	<ol><li>Tap the finished download, <b>FlagGame.apk</b>.</li><li>If your phone asks, allow your browser to install apps.</li><li>Tap <b>Install</b>, then <b>Open</b>.</li></ol>
+	<a class="go second" href="play.html">Or play in the browser, no install</a>
+	<p class="size">71 MB the first time.</p>
+</section>
+
+<section id="iphone" hidden>
+	<div class="box"><h2>Put it on your home screen first</h2>
+	<ol style="margin-bottom:0"><li>Tap the <b>Share</b> button in Safari. You may have to tap the three dots first.</li><li>Choose <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Close Safari and tap the new <b>Flag Game</b> icon.</li></ol></div>
+	<p class="size">Full screen, and no internet needed once it has loaded. 71 MB the first time, so use Wi-Fi.</p>
+	<a class="go second" href="play.html">Or play here in the browser</a>
+</section>
+
+<section id="computer" hidden>
+	<a class="go" href="play.html">PLAY NOW</a>
+	<p class="size">In the browser, nothing to install. 91 MB the first time.</p>
+	<button class="go second" id="get2">Get the Android app file</button>
+	<p class="size" id="get2-size">For a phone or tablet, 108 MB.</p>
+</section>
+
+<noscript><div class="box"><p>This page needs JavaScript switched on.</p></div></noscript>
+<footer>Version 0.20.1. <a href="credits.txt">Credits</a></footer>
+</main>
+<script>
+{
+	const $ = (id) => document.getElementById(id), ua = navigator.userAgent;
+	const android = /Android/i.test(ua), apple = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+	// The browser inside Messenger, Facebook, Instagram and the like: no downloads there, and less memory.
+	const inside = /FBAN|FBAV|FB_IAB|Messenger|Instagram|Line\/|Snapchat|TikTok|musical_ly|Twitter|; wv\)/i.test(ua);
+	const mine = $(android ? 'android' : apple ? 'iphone' : 'computer'); mine.hidden = false;
+	if (inside && (android || apple)) {      // First out of there: nothing else to press.
+		$('inapp').hidden = false; mine.hidden = true;
+		$('inapp-stay').onclick = (e) => { e.preventDefault(); $('inapp').hidden = true; mine.hidden = false; };
+		$('inapp-copy').onclick = async () => { try { await navigator.clipboard.writeText(location.href); $('inapp-copy').textContent = 'Copied. Paste it in your browser'; } catch (e) { $('inapp-copy').textContent = location.host + location.pathname; } };
+		$('inapp-text').textContent = android ? 'You are inside another app, and the game does not work properly here. Open it in Chrome, Edge or Samsung Internet.' : 'You are inside another app, and the game does not work properly here. Tap the menu (three dots or the compass) and choose Open in Safari or Open in browser. Or copy the link and paste it in Safari.';
+		if (android) { $('inapp-go').hidden = false; $('inapp-go').href = 'intent://' + location.host + location.pathname + '#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;end'; }
+	}
+	// The game leaves a mark while it runs. Still there: the browser closed it in the middle.
+	try {
+		if (localStorage.getItem('flag-run')) {
+			$('stopped').hidden = false;
+			$('stopped-text').textContent = 'It looks like the game stopped last time. ' + (android ? 'The Android app below does not have that problem.' : 'Next time it starts with lighter graphics. Closing other tabs and apps helps too.');
+		}
+	} catch (e) {}
+	if (android) addEventListener('beforeinstallprompt', (e) => e.preventDefault());      // The app is the better of the two: one icon, not two.
+	if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+	// The app lies here in squeezed pieces, because no file on this site may be over 100 MB. Joined, it is one ordinary file.
+	const COUNT = 5, TOTAL = 107667529, MARK = 'fa91aceb945f';
+	const fetchApp = async (button, note) => {
+		const says = button.textContent, was = note.textContent, bar = $('bar'); button.disabled = true;
+		if (android) bar.hidden = false;
+		let done = 0, i = 0, from = null;
+		const squeezed = new ReadableStream({ async pull(out) {
+			for (;;) {
+				if (!from) {
+					if (i === COUNT) { out.close(); return; }
+					const r = await fetch('app.data' + i++ + '?v=' + MARK);
+					if (!r.ok) throw new Error('missing');
+					from = r.body.getReader();
+				}
+				const part = await from.read();
+				if (part.done) { from = null; continue; }
+				done += part.value.length; bar.value = done / TOTAL; button.textContent = 'DOWNLOADING ' + Math.min(99, Math.floor(100 * done / TOTAL)) + '%';
+				out.enqueue(part.value); return;
+			}
+		} });
+		try {
+			const whole = await new Response(squeezed.pipeThrough(new DecompressionStream('gzip'))).blob();
+			const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([whole], { type: 'application/vnd.android.package-archive' })); a.download = 'FlagGame.apk';
+			document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 600000);
+			button.textContent = 'DONE: OPEN YOUR DOWNLOADS'; note.textContent = 'FlagGame.apk is in your Downloads.';
+		} catch (e) { button.textContent = says; note.textContent = 'The download stopped. Check your connection and try again.'; }
+		button.disabled = false; bar.hidden = true;
+	};
+	$('get').onclick = () => fetchApp($('get'), $('get-size')); $('get2').onclick = () => fetchApp($('get2'), $('get2-size'));
+}
+</script>
+</body>
+</html>

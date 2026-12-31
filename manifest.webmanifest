@@ -3,7 +3,7 @@
 	"short_name": "Flag Game",
 	"description": "Five-a-side flag football. Two flags each, no contact.",
 	"id": "./",
-	"start_url": "./",
+	"start_url": "play.html",
 	"scope": "./",
 	"display": "fullscreen",
 	"display_override": ["fullscreen", "standalone"],
