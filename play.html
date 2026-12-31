@@ -118,7 +118,7 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":123479248,"index.wasm":37686550},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":123483928,"index.wasm":37686550},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 {	// Phones have their own pictures. The same question the game itself asks: what can this device unpack?
 	const gl = document.createElement('canvas').getContext('webgl2');
 	const phone = gl && !gl.getExtension('WEBGL_compressed_texture_s3tc');
@@ -129,10 +129,10 @@ const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"e
 		const run = () => document.hidden ? localStorage.removeItem('flag-run') : localStorage.setItem('flag-run', '1');
 		run(); document.addEventListener('visibilitychange', run); window.addEventListener('pagehide', () => localStorage.removeItem('flag-run'));
 	} catch (e) {}
-	const whole = { 'index.pck': phone ? ['phone', 87803172, 3, 'a25c1f7bdf26'] : ['pc', 123479248, 4, 'a89887d3a4bd'], 'index.wasm': ['engine', 37686550, 1, '72beefe7094f'] };
+	const whole = { 'index.pck': phone ? ['phone', 38628484, 2, '97e21b623f4f'] : ['pc', 54507216, 2, '86466725a2e1'], 'rest.pck': phone ? ['phonerest', 49192460, 2, 'd223e962d116'] : ['pcrest', 68989804, 3, '5345e59d89b0'], 'index.wasm': ['engine', 37686550, 1, '72beefe7094f'] };
 	GODOT_CONFIG.fileSizes['index.pck'] = whole['index.pck'][1];
 	const get = window.fetch.bind(window);
-	const size = Math.round((phone ? 70712948 : 91058247) / 1e6);
+	const size = Math.round((phone ? 34095401 : 40669972) / 1e6);
 	let here = false;      // All of it is on the device already.
 	window.flagLoad = (now, all) => {
 		const ready = all > 0 && now >= all;
@@ -155,6 +155,17 @@ const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"e
 		for (const q of old) if (!now.includes(new URL(q.url).searchParams.get('v'))) c.delete(q);
 	}).catch(() => {});
 	if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+	window.flagRest = 0;      // How much of the second part is here. The game asks (scripts/rest.gd).
+	window.flagFetch = async (engine) => {
+		for (let wait = 3000; ; wait = Math.min(60000, wait * 2)) {      // No connection for a moment: again.
+			try {
+				const all = whole['rest.pck'][1], b = new Uint8Array(all), from = (await window.fetch('rest.pck')).body.getReader(); let n = 0;
+				for (;;) { const p = await from.read(); if (p.done) break; b.set(p.value, n); n += p.value.length; window.flagRest = Math.min(0.99, n / all); }
+				if (n !== all) throw new Error('short');
+				engine.copyToFS('/tmp/rest.pck', b.buffer); return;
+			} catch (e) { await new Promise((r) => setTimeout(r, wait)); }
+		}
+	};
 	window.fetch = function (what, how) {      // The two large files lie there in pieces: hand them on as one, in order.
 		const file = whole[String(what.url || what).split('?')[0].split('/').pop()];
 		if (!file) return get(what, how);
@@ -280,6 +291,7 @@ const engine = new Engine(GODOT_CONFIG);
 			},
 		}).then(() => {
 			setStatusMode('hidden');
+			flagFetch(engine);
 		}, displayFailureNotice);
 	}
 }());
